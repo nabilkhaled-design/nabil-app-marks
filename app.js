@@ -4,7 +4,7 @@
 
 (function () {
   var STORE_KEY = 'markbook.v1';
-  var APP_VERSION = '1.0.0';
+  var APP_VERSION = '1.0.1';
   var PASS = 5;
 
   /* ------------------------------------------------------------------ strings */
@@ -34,6 +34,11 @@
     duplicates: 'Already in this class',
     duplicatesBody: 'These names are already here, so they were skipped:',
     noStudents: 'No students yet',
+    studentOptions: 'Student options',
+    removeStudent: 'Remove from class',
+    removeStudentQ: 'Remove this student?',
+    removeStudentBody: 'Their marks in every quiz will be removed from this phone.',
+    remove: 'Remove',
     needName: 'Add at least one name.',
     needClassName: 'Give the class a name.',
     classAverage: 'Class average',
@@ -135,6 +140,11 @@
     duplicates: 'موجودون في القسم',
     duplicatesBody: 'هذه الأسماء موجودة أصلًا، لذلك تم تجاهلها:',
     noStudents: 'لا تلاميذ بعد',
+    studentOptions: 'خيارات التلميذ',
+    removeStudent: 'إزالة من القسم',
+    removeStudentQ: 'إزالة هذا التلميذ؟',
+    removeStudentBody: 'ستُحذف نقطهم في كل الفروض من هذا الهاتف.',
+    remove: 'إزالة',
     needName: 'أضف اسمًا واحدًا على الأقل.',
     needClassName: 'أعطِ القسم اسمًا.',
     classAverage: 'معدل القسم',
@@ -759,7 +769,8 @@
     return topbar({
       title: s.name,
       sub: s.nameAr || '',
-      back: '#/class/' + cls.id
+      back: '#/class/' + cls.id,
+      right: '<button class="iconbtn" data-act="student-menu" aria-label="' + esc(t('studentOptions')) + '">' + icon('more') + '</button>'
     }) +
       '<main class="main">' +
         '<div class="card"><div class="big-average"><div class="n">' + fmt(ss.average) + '<small>/10</small></div>' +
@@ -889,6 +900,18 @@
         '<p class="lede">' + esc(t('deleteQuizBody')) + '</p>' +
         '<div class="btnrow"><button class="btn" data-act="close-sheet">' + esc(t('cancel')) + '</button>' +
         '<button class="btn primary" data-act="delete-quiz">' + esc(t('delete')) + '</button></div>';
+    } else if (s.type === 'student-menu') {
+      var smSt = s.studentId ? getStudent(cls, s.studentId) : null;
+      body = '<div class="sheet-grab"></div><h2>' + esc(smSt ? smSt.name : '') + '</h2>' +
+        '<div class="card" style="margin-top:14px">' +
+          '<button class="rowlink" data-act="confirm-remove-student"><span class="k">' + esc(t('removeStudent')) + '</span><span class="v">' + icon('chevron') + '</span></button>' +
+        '</div>' +
+        '<div class="btnrow"><button class="btn block" data-act="close-sheet">' + esc(t('close')) + '</button></div>';
+    } else if (s.type === 'confirm-remove-student') {
+      body = '<div class="sheet-grab"></div><h2>' + esc(t('removeStudentQ')) + '</h2>' +
+        '<p class="lede">' + esc(t('removeStudentBody')) + '</p>' +
+        '<div class="btnrow"><button class="btn" data-act="close-sheet">' + esc(t('cancel')) + '</button>' +
+        '<button class="btn primary" data-act="remove-student">' + esc(t('remove')) + '</button></div>';
     } else if (s.type === 'confirm-import') {
       var pend = ui.pendingImport || { classes: [] };
       var nStudents = pend.classes.reduce(function (a, c) { return a + c.students.length; }, 0);
@@ -1194,6 +1217,23 @@
         save();
         ui.sheet = null;
         go('#/class/' + dqCls.id);
+        return;
+      }
+
+      case 'student-menu':
+        ui.sheet = { type: 'student-menu', classId: parseHash().classId, studentId: parseHash().studentId }; render(); return;
+
+      case 'confirm-remove-student':
+        ui.sheet = { type: 'confirm-remove-student', classId: ui.sheet.classId, studentId: ui.sheet.studentId }; render(); return;
+
+      case 'remove-student': {
+        var rmCls = getClass(ui.sheet.classId);
+        var rmId = ui.sheet.studentId;
+        rmCls.students = rmCls.students.filter(function (s) { return s.id !== rmId; });
+        rmCls.quizzes.forEach(function (q) { delete q.marks[rmId]; });
+        save();
+        ui.sheet = null;
+        go('#/class/' + rmCls.id);
         return;
       }
 
