@@ -229,8 +229,9 @@ svg { flex: none; }
   letter-spacing: -.02em;
 }
 
-.class-card .body { flex: 1; min-width: 0; }
+.class-card .body { flex: 1; min-width: 0; display: block; }
 .class-card .name {
+  display: block;
   font-weight: 580;
   font-size: 16.5px;
   letter-spacing: -.01em;
@@ -238,7 +239,7 @@ svg { flex: none; }
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.class-card .meta { margin-top: 2px; font-size: 13px; color: var(--ink-2); }
+.class-card .meta { display: block; margin-top: 3px; font-size: 13px; color: var(--ink-2); }
 .class-card .chev { color: var(--ink-3); flex: none; }
 
 /* ---------------------------------------------------------------- stats */
