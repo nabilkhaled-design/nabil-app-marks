@@ -25,7 +25,9 @@
     close: 'Close',
     back: 'Back',
     students: 'students',
+    studentOne: 'student',
     quizzes: 'quizzes',
+    quizOne: 'quiz',
     noClassesTitle: 'No classes yet',
     noClassesBody: 'Add a class and paste your list once. After that, marking a quiz takes about a minute.',
     addStudents: 'Add students',
@@ -131,7 +133,9 @@
     close: 'إغلاق',
     back: 'رجوع',
     students: 'تلميذ',
+    studentOne: 'تلميذ',
     quizzes: 'فرض',
+    quizOne: 'فرض',
     noClassesTitle: 'لا يوجد قسم بعد',
     noClassesBody: 'أضف قسمًا والصق لائحته مرة واحدة. بعد ذلك لا يستغرق تنقيط الفرض أكثر من دقيقة.',
     addStudents: 'إضافة تلاميذ',
@@ -372,6 +376,10 @@
     return Math.round(n * 10) / 10;
   }
 
+  function plural(n, key) {
+    return n + ' ' + t(n === 1 ? key + 'One' : key);
+  }
+
   function fmt(n) {
     var r = round1(n);
     if (r === null) return '–';
@@ -572,7 +580,7 @@
     } else {
       list = '<div class="card">' + db.classes.map(function (c) {
         var st = classStats(c);
-        var meta = [c.students.length + ' ' + t('students'), c.quizzes.length + ' ' + t('quizzes')];
+        var meta = [plural(c.students.length, 'students'), plural(c.quizzes.length, 'quizzes')];
         if (st.average !== null) meta.push(t('average') + ' ' + fmt(st.average));
         return '<a class="class-card" href="#/class/' + c.id + '">' +
           '<span class="mono-badge">' + esc(initials(c.name)) + '</span>' +
@@ -640,7 +648,7 @@
 
     return topbar({
       title: cls.name,
-      sub: cls.students.length + ' ' + t('students') + ' · ' + cls.quizzes.length + ' ' + t('quizzes'),
+      sub: plural(cls.students.length, 'students') + ' · ' + plural(cls.quizzes.length, 'quizzes'),
       back: '#/',
       right: '<button class="iconbtn" data-act="class-menu" aria-label="' + esc(t('classOptions')) + '">' + icon('more') + '</button>'
     }) +
@@ -774,7 +782,7 @@
     }) +
       '<main class="main">' +
         '<div class="card"><div class="big-average"><div class="n">' + fmt(ss.average) + '<small>/10</small></div>' +
-          '<div class="side">' + esc(ss.marks.length + ' ' + t('quizzes')) + '<br>' +
+          '<div class="side">' + esc(plural(ss.marks.length, 'quizzes')) + '<br>' +
           esc(t('passCount') + ' ' + ss.passes) + (ss.best !== null ? ' · ' + esc(t('bestMark') + ' ' + ss.best) : '') + '</div></div></div>' +
         chartBlock +
         '<div class="section"><div class="section-head"><h2>' + esc(t('quizzes')) + '</h2></div>' +
