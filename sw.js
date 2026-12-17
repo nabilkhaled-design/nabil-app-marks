@@ -1,5 +1,5 @@
 /* Markbook service worker — cache the whole app on first load, then serve it from the phone. */
-const CACHE = 'markbook-v1.0.0';
+const CACHE = 'markbook-v1.0.1';
 const ASSETS = [
   './',
   './index.html',
